@@ -1,0 +1,1479 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alberti Cipher Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#050508;--bg2:#0a0a10;--bg3:#0f0f18;
+  --surface:#13131f;--surface2:#1a1a28;--surface3:#20202e;
+  --border:#ffffff12;--border2:#ffffff20;--border3:#ffffff35;
+  --text:#f0eff8;--text2:#a09db8;--text3:#6b6884;
+  --accent:#7b5ea7;--accent2:#9b7ec7;--accent3:#c4a7ff;
+  --cyan:#00d4c8;--cyan2:#00f5e8;--cyan3:#7ffff5;
+  --gold:#ffd86b;--gold2:#ffb830;
+  --red:#ff4d6a;--green:#36d7a0;
+  --font-display:'Syne',sans-serif;--font-mono:'Space Mono',monospace;
+  --radius:12px;--radius2:8px;--radius3:4px;
+  --glow-accent:0 0 30px rgba(123,94,167,.4);
+  --glow-cyan:0 0 20px rgba(0,212,200,.3);
+}
+html,body{width:100%;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-display);overflow-x:hidden}
+
+/* Layout */
+#app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:rgba(5,5,8,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--text)}
+.logo-icon{width:28px;height:28px;position:relative;flex-shrink:0}
+.nav{display:flex;gap:4px}
+.nav-btn{background:none;border:none;color:var(--text2);padding:7px 14px;border-radius:var(--radius2);cursor:pointer;font-family:var(--font-display);font-size:13px;font-weight:600;transition:all .2s;letter-spacing:.2px}
+.nav-btn:hover{color:var(--text);background:var(--surface)}
+.nav-btn.active{color:var(--accent3);background:rgba(123,94,167,.15);border:1px solid rgba(123,94,167,.3)}
+.main{flex:1;display:flex;flex-direction:column}
+
+/* Pages */
+.page{display:none;flex-direction:column;animation:fadeIn .3s ease}
+.page.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Hero */
+.hero{position:relative;padding:60px 28px 40px;text-align:center;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(123,94,167,.18) 0%,transparent 60%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.hero-glow{position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(123,94,167,.25) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;position:relative;z-index:1}
+.hero h1 span{background:linear-gradient(135deg,var(--accent3) 0%,var(--cyan2) 60%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--text2);font-size:clamp(13px,1.8vw,16px);margin:14px auto 0;max-width:480px;line-height:1.6;position:relative;z-index:1;font-family:var(--font-mono);font-size:12px}
+.hero-ctas{display:flex;gap:10px;justify-content:center;margin-top:24px;position:relative;z-index:1;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:var(--radius2);font-family:var(--font-display);font-weight:700;font-size:13px;cursor:pointer;border:none;transition:all .2s;letter-spacing:.3px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--glow-accent)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 40px rgba(123,94,167,.6)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--border3);color:var(--text);background:var(--surface)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-cyan{background:linear-gradient(135deg,rgba(0,212,200,.2),rgba(0,245,232,.15));border:1px solid rgba(0,212,200,.4);color:var(--cyan2)}
+.btn-cyan:hover{background:rgba(0,212,200,.25);box-shadow:var(--glow-cyan)}
+.btn-danger{background:rgba(255,77,106,.15);border:1px solid rgba(255,77,106,.4);color:var(--red)}
+.btn-success{background:rgba(54,215,160,.15);border:1px solid rgba(54,215,160,.4);color:var(--green)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text2)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--font-mono)}
+.badge-purple{background:rgba(123,94,167,.2);color:var(--accent3);border:1px solid rgba(123,94,167,.3)}
+.badge-cyan{background:rgba(0,212,200,.15);color:var(--cyan2);border:1px solid rgba(0,212,200,.25)}
+.badge-gold{background:rgba(255,216,107,.15);color:var(--gold);border:1px solid rgba(255,216,107,.25)}
+.badge-green{background:rgba(54,215,160,.15);color:var(--green);border:1px solid rgba(54,215,160,.25)}
+.badge-red{background:rgba(255,77,106,.15);color:var(--red);border:1px solid rgba(255,77,106,.25)}
+
+/* Grid layouts */
+.content{padding:20px 28px 40px;max-width:1300px;margin:0 auto;width:100%}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* Form elements */
+.field{display:flex;flex-direction:column;gap:7px}
+.label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3)}
+.input,.textarea{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text);font-family:var(--font-mono);font-size:13px;padding:10px 14px;transition:all .2s;width:100%;resize:vertical}
+.input:focus,.textarea:focus{outline:none;border-color:rgba(123,94,167,.6);box-shadow:0 0 0 3px rgba(123,94,167,.1)}
+.textarea{min-height:90px}
+.range-wrap{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--surface3);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--accent2);border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(123,94,167,.5)}
+.range-val{font-family:var(--font-mono);font-size:12px;color:var(--accent3);min-width:28px;text-align:right}
+select{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text);font-family:var(--font-mono);font-size:13px;padding:9px 14px;width:100%;cursor:pointer}
+select:focus{outline:none;border-color:rgba(123,94,167,.6)}
+
+/* Disk SVG container */
+.disk-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+#disk-svg{width:100%;max-width:340px}
+
+/* Transform panel */
+.transform-panel{font-family:var(--font-mono);font-size:12px}
+.step-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--radius2);margin-bottom:4px;transition:all .2s;border:1px solid transparent}
+.step-row.active{background:rgba(123,94,167,.15);border-color:rgba(123,94,167,.3)}
+.step-idx{color:var(--text3);min-width:30px;font-size:11px}
+.step-orig{color:var(--gold);min-width:20px;font-weight:700}
+.step-arrow{color:var(--text3)}
+.step-enc{color:var(--cyan2);min-width:20px;font-weight:700}
+.step-info{color:var(--text3);font-size:10px;flex:1;text-align:right}
+.step-rot{color:var(--accent3);font-size:10px}
+
+/* Output area */
+.output-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;font-family:var(--font-mono);font-size:14px;min-height:56px;word-break:break-all;line-height:1.8;letter-spacing:.5px;position:relative}
+.output-box .char{display:inline-block;transition:all .15s;border-radius:3px;padding:1px 2px}
+.char-active{background:rgba(123,94,167,.35);color:var(--accent3)}
+.char-done{color:var(--cyan2)}
+
+/* Stats bar */
+.stats-bar{display:flex;gap:16px;flex-wrap:wrap}
+.stat-item{display:flex;flex-direction:column;gap:3px}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-family:var(--font-mono)}
+.stat-val{font-size:18px;font-weight:800;color:var(--text);font-family:var(--font-mono)}
+.stat-val.accent{color:var(--accent3)}
+.stat-val.cyan{color:var(--cyan2)}
+.stat-val.gold{color:var(--gold)}
+
+/* Rotation history */
+.rot-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.rot-item{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--bg2);border-radius:var(--radius2);font-family:var(--font-mono);font-size:11px}
+.rot-pos{color:var(--text3)}
+.rot-delta{color:var(--gold);font-weight:700}
+.rot-alpha{color:var(--accent3)}
+
+/* Frequency chart */
+.freq-chart{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow-y:auto}
+.freq-row{display:flex;align-items:center;gap:8px}
+.freq-char{font-family:var(--font-mono);font-size:11px;color:var(--text2);min-width:16px}
+.freq-bar-wrap{flex:1;height:10px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.freq-bar{height:100%;border-radius:3px;transition:width .4s ease}
+.freq-count{font-family:var(--font-mono);font-size:10px;color:var(--text3);min-width:28px;text-align:right}
+
+/* Log entries */
+.log-entry{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;margin-bottom:10px;font-family:var(--font-mono);font-size:11px}
+.log-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.log-time{color:var(--text3)}
+.log-field{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--border)}
+.log-field:last-child{border-bottom:none}
+.log-key{color:var(--text3);min-width:80px}
+.log-val{color:var(--text2);word-break:break-all}
+
+/* Analysis page */
+.section-title{font-size:20px;font-weight:800;margin-bottom:6px;letter-spacing:-.5px}
+.section-sub{color:var(--text2);font-size:13px;margin-bottom:20px;font-family:var(--font-mono)}
+.compare-table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-mono)}
+.compare-table th{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border2);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.compare-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:hover td{background:var(--surface2)}
+.strength-bar{display:flex;gap:3px;align-items:center}
+.strength-pip{width:10px;height:10px;border-radius:2px}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-item{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius2);padding:12px 18px;font-size:12px;font-family:var(--font-mono);display:flex;align-items:center;gap:10px;animation:slideIn .3s ease;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-item.toast-success{border-color:rgba(54,215,160,.4);color:var(--green)}
+.toast-item.toast-error{border-color:rgba(255,77,106,.4);color:var(--red)}
+.toast-item.toast-info{border-color:rgba(123,94,167,.4);color:var(--accent3)}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+/* Demo page */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:16px;padding:12px 0;position:relative}
+.tl-item::after{content:'';position:absolute;left:17px;top:40px;bottom:0;width:1px;background:var(--border)}
+.tl-item:last-child::after{display:none}
+.tl-dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--accent2);background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-mono);font-size:11px;color:var(--accent3);position:relative;z-index:1}
+.tl-dot.active{background:rgba(123,94,167,.25);border-color:var(--accent3);box-shadow:0 0 12px rgba(123,94,167,.4)}
+.tl-content{flex:1;padding-top:6px}
+.tl-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.tl-desc{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.6}
+
+/* Spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.1);border-top-color:var(--accent3);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Alphabet ring display */
+.alpha-ring{display:flex;gap:2px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px}
+.alpha-char{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;transition:all .2s}
+.alpha-char.active-char{background:var(--accent);color:#fff;box-shadow:0 0 8px rgba(123,94,167,.6)}
+.alpha-char.active-out{background:var(--cyan);color:#000;box-shadow:0 0 8px rgba(0,212,200,.6)}
+
+/* Disk info row */
+.disk-info{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--text2);padding:8px 0}
+
+/* Settings page */
+.settings-section{margin-bottom:24px}
+.settings-title{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:8px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-label{font-size:13px;color:var(--text2)}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--surface3);border-radius:11px;transition:.3s}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:var(--text3);border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px);background:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 28 28" fill="none">
+      <circle cx="14" cy="14" r="12" stroke="rgba(123,94,167,.6)" stroke-width="1"/>
+      <circle cx="14" cy="14" r="7" stroke="rgba(0,212,200,.5)" stroke-width="1"/>
+      <circle cx="14" cy="14" r="2" fill="#c4a7ff"/>
+      <line x1="14" y1="2" x2="14" y2="6" stroke="#c4a7ff" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="14" y1="22" x2="14" y2="26" stroke="rgba(0,212,200,.6)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="2" y1="14" x2="6" y2="14" stroke="rgba(0,212,200,.6)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="22" y1="14" x2="26" y2="14" stroke="#c4a7ff" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    ALBERTI
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('home')">Home</button>
+    <button class="nav-btn" onclick="showPage('encrypt')">Cifrar</button>
+    <button class="nav-btn" onclick="showPage('decrypt')">Descifrar</button>
+    <button class="nav-btn" onclick="showPage('analysis')">Análisis</button>
+    <button class="nav-btn" onclick="showPage('logs')">Logs</button>
+    <button class="nav-btn" onclick="showPage('settings')">Config</button>
+  </nav>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════ HOME PAGE ═══════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <h1>Cifrado de<br><span>Alberti</span></h1>
+    <p class="hero-sub">// Primera cifra polialfabética de la historia · c. 1467 · Leon Battista Alberti</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showPage('encrypt')">Cifrar Mensaje</button>
+      <button class="btn btn-ghost" onclick="showPage('analysis')">Ver Análisis</button>
+      <button class="btn btn-cyan btn-sm" onclick="runDemo()">Demo Rápida</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Disk + Quick Stats -->
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Disco Interactivo</span>
+          <span class="badge badge-cyan" id="home-rot-badge">rot: +0</span>
+        </div>
+        <div class="disk-wrap">
+          <svg id="disk-svg" viewBox="0 0 340 340"></svg>
+          <div class="disk-info">
+            <span>Externo: <b id="ext-first">A</b>→<b id="ext-last">Z</b></span>
+            <span>Rotación: <b id="disk-rot-val" style="color:var(--accent3)">0°</b></span>
+            <span>Interno: <b id="int-first">A</b>→<b id="int-last">Z</b></span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="rotateDisk(-1)">◀ -1</button>
+            <button class="btn btn-ghost btn-sm" onclick="rotateDisk(0,true)">Reset</button>
+            <button class="btn btn-ghost btn-sm" onclick="rotateDisk(1)">+1 ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Sesión Actual</span></div>
+          <div class="stats-bar">
+            <div class="stat-item"><div class="stat-label">Cifrados</div><div class="stat-val accent" id="stat-enc">0</div></div>
+            <div class="stat-item"><div class="stat-label">Descifrados</div><div class="stat-val cyan" id="stat-dec">0</div></div>
+            <div class="stat-item"><div class="stat-label">Caracteres</div><div class="stat-val gold" id="stat-chars">0</div></div>
+            <div class="stat-item"><div class="stat-label">Rotaciones</div><div class="stat-val" id="stat-rots">0</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Cifrado Rápido</span></div>
+          <div class="field" style="margin-bottom:10px">
+            <label class="label">Mensaje</label>
+            <input class="input" id="quick-msg" placeholder="Escribe tu mensaje..." value="HOLA MUNDO">
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label class="label">Clave (offset 1-25)</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="25" value="3" id="quick-key" oninput="document.getElementById('quick-key-val').textContent=this.value">
+              <span class="range-val" id="quick-key-val">3</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Intervalo de Rotación</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="10" value="3" id="quick-int" oninput="document.getElementById('quick-int-val').textContent=this.value">
+              <span class="range-val" id="quick-int-val">3</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="quickEncrypt()">Cifrar Ahora</button>
+          <div id="quick-result" style="margin-top:10px;display:none">
+            <div class="label" style="margin-bottom:5px">Resultado</div>
+            <div class="output-box" id="quick-output" style="font-size:13px;min-height:40px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Alfabeto Actual</span></div>
+          <div class="alpha-ring" id="home-alpha-ext" style="margin-bottom:6px"></div>
+          <div style="font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-bottom:6px">↓ Disco interno (cifrado)</div>
+          <div class="alpha-ring" id="home-alpha-int"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="grid-3">
+      <div class="card" style="cursor:pointer;transition:all .2s" onmouseenter="this.style.borderColor='rgba(123,94,167,.5)'" onmouseleave="this.style.borderColor=''" onclick="showPage('encrypt')">
+        <div style="font-size:24px;margin-bottom:10px">🔐</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px">Motor de Cifrado</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6;font-family:var(--font-mono)">Cifrado polialfabético con rotación dinámica configurable. Simulación paso a paso con visualización en tiempo real del disco.</div>
+      </div>
+      <div class="card" style="cursor:pointer;transition:all .2s" onmouseenter="this.style.borderColor='rgba(0,212,200,.4)'" onmouseleave="this.style.borderColor=''" onclick="showPage('decrypt')">
+        <div style="font-size:24px;margin-bottom:10px">🔓</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px">Descifrado Inverso</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6;font-family:var(--font-mono)">Recuperación exacta del mensaje original con validación de claves y detección de errores de sincronización.</div>
+      </div>
+      <div class="card" style="cursor:pointer;transition:all .2s" onmouseenter="this.style.borderColor='rgba(255,216,107,.4)'" onmouseleave="this.style.borderColor=''" onclick="showPage('analysis')">
+        <div style="font-size:24px;margin-bottom:10px">📊</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px">Análisis Criptográfico</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6;font-family:var(--font-mono)">Frecuencia de caracteres, análisis de entropía, comparativa con César y Vigenère. Vulnerabilidades históricas.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ENCRYPT PAGE ═══════════════════════════ -->
+<div id="page-encrypt" class="page">
+  <div class="content" style="padding-top:24px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.5px">Motor de Cifrado</div>
+        <div style="font-size:12px;color:var(--text2);font-family:var(--font-mono)">Implementación completa del Cifrado de Alberti · Polialfabético · Rotación dinámica</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <span id="enc-status-badge" class="badge badge-purple">LISTO</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left: Config + Input -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Configuración</span></div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Mensaje a Cifrar</label>
+            <textarea class="textarea" id="enc-message" placeholder="Introduce el mensaje a cifrar..." style="min-height:100px">LEON BATTISTA ALBERTI FUE EL PRIMER CRIPTOGRAFO EN USAR SUSTITUCIONES POLIALFABETICAS</textarea>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Clave (offset inicial 1-25)</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="25" value="5" id="enc-key" oninput="document.getElementById('enc-key-val').textContent=this.value;syncDiskDisplay()">
+              <span class="range-val" id="enc-key-val">5</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Intervalo de Rotación (cada N chars)</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="15" value="4" id="enc-interval" oninput="document.getElementById('enc-int-val').textContent=this.value">
+              <span class="range-val" id="enc-int-val">4</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Incremento de Rotación</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="7" value="1" id="enc-step" oninput="document.getElementById('enc-step-val').textContent=this.value">
+              <span class="range-val" id="enc-step-val">1</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:16px">
+            <label class="label">Modo</label>
+            <select id="enc-mode">
+              <option value="sequential">Secuencial (clásico)</option>
+              <option value="pseudo">Pseudoaleatorio</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" style="flex:1" onclick="runEncrypt()">
+              <span id="enc-btn-txt">Cifrar Mensaje</span>
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="resetEncrypt()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Alphabet display -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Estado del Disco</span>
+            <span class="badge badge-gold" id="enc-rot-badge">Rotación: 0</span>
+          </div>
+          <div style="margin-bottom:8px">
+            <div class="label" style="margin-bottom:5px">Disco Externo (original)</div>
+            <div class="alpha-ring" id="enc-alpha-ext"></div>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:5px">Disco Interno (cifrado)</div>
+            <div class="alpha-ring" id="enc-alpha-int"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Disk + Output -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Disco de Alberti</span><span class="badge badge-cyan" id="enc-pos-badge">pos: 0</span></div>
+          <div class="disk-wrap">
+            <svg id="enc-disk-svg" viewBox="0 0 340 340"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Resultado Cifrado</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm" onclick="copyOutput('enc-output-text')" title="Copiar">⎘</button>
+              <button class="btn btn-ghost btn-sm" onclick="exportResult('encrypt')" title="Exportar">↓</button>
+            </div>
+          </div>
+          <div class="output-box" id="enc-output-text">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Transformaciones</span>
+            <span class="badge badge-purple" id="enc-trans-count">0 pasos</span>
+          </div>
+          <div class="transform-panel" id="enc-transform-panel" style="max-height:220px;overflow-y:auto">
+            <div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Ejecuta el cifrado para ver las transformaciones...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Historial de Rotaciones</span></div>
+          <div class="rot-list" id="enc-rot-list">
+            <div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Sin rotaciones aún...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DECRYPT PAGE ═══════════════════════════ -->
+<div id="page-decrypt" class="page">
+  <div class="content" style="padding-top:24px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.5px">Motor de Descifrado</div>
+        <div style="font-size:12px;color:var(--text2);font-family:var(--font-mono)">Inversión del algoritmo · Validación de claves · Detección de errores</div>
+      </div>
+      <span id="dec-status-badge" class="badge badge-cyan" style="margin-left:auto">LISTO</span>
+    </div>
+
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Configuración</span></div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Texto Cifrado</label>
+            <textarea class="textarea" id="dec-message" placeholder="Pega aquí el mensaje cifrado..." style="min-height:100px"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Clave (mismo offset que al cifrar)</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="25" value="5" id="dec-key" oninput="document.getElementById('dec-key-val').textContent=this.value">
+              <span class="range-val" id="dec-key-val">5</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Intervalo de Rotación</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="15" value="4" id="dec-interval" oninput="document.getElementById('dec-int-val').textContent=this.value">
+              <span class="range-val" id="dec-int-val">4</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Incremento de Rotación</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="7" value="1" id="dec-step" oninput="document.getElementById('dec-step-val').textContent=this.value">
+              <span class="range-val" id="dec-step-val">1</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:16px">
+            <label class="label">Modo</label>
+            <select id="dec-mode">
+              <option value="sequential">Secuencial (clásico)</option>
+              <option value="pseudo">Pseudoaleatorio</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button class="btn btn-cyan" style="flex:1" onclick="runDecrypt()">Descifrar Mensaje</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetDecrypt()">Reset</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="width:100%;font-size:11px" onclick="loadLastEncrypted()">↑ Cargar último cifrado</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Estado del Disco</span><span id="dec-rot-badge" class="badge badge-gold">Rotación: 0</span></div>
+          <div style="margin-bottom:8px">
+            <div class="label" style="margin-bottom:5px">Disco Externo</div>
+            <div class="alpha-ring" id="dec-alpha-ext"></div>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:5px">Disco Interno</div>
+            <div class="alpha-ring" id="dec-alpha-int"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Disco de Alberti</span></div>
+          <div class="disk-wrap">
+            <svg id="dec-disk-svg" viewBox="0 0 340 340"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Mensaje Descifrado</span>
+            <button class="btn btn-ghost btn-sm" onclick="copyOutput('dec-output-text')">⎘</button>
+          </div>
+          <div class="output-box" id="dec-output-text">—</div>
+          <div id="dec-error-msg" style="display:none;margin-top:8px;padding:8px 12px;background:rgba(255,77,106,.1);border:1px solid rgba(255,77,106,.3);border-radius:var(--radius2);font-family:var(--font-mono);font-size:11px;color:var(--red)"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Transformaciones Inversas</span></div>
+          <div class="transform-panel" id="dec-transform-panel" style="max-height:220px;overflow-y:auto">
+            <div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Ejecuta el descifrado para ver las transformaciones...</div>
+          </div>
+        </div>
+
+        <!-- Validation Panel -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Validación</span></div>
+          <div id="dec-validation" style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">Sin datos de validación...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ANALYSIS PAGE ═══════════════════════════ -->
+<div id="page-analysis" class="page">
+  <div class="content" style="padding-top:24px">
+    <div class="section-title">Análisis Criptográfico</div>
+    <div class="section-sub">// Leon Battista Alberti · De Cifris · Roma, c. 1467</div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <!-- History -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Historia</span><span class="badge badge-gold">c. 1467</span></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:var(--font-mono)">
+          <p style="margin-bottom:10px">Leon Battista Alberti (1404–1472), humanista italiano, arquitecto y polímata del Renacimiento, desarrolló el primer sistema de cifrado polialfabético de la historia en su tratado <em style="color:var(--accent3)">De Cifris</em>.</p>
+          <p style="margin-bottom:10px">Su invención revolucionaria consistía en un <strong style="color:var(--text)">disco criptográfico metálico</strong> con dos anillos concéntricos: el externo fijo con el alfabeto claro, y el interno rotatorio con el alfabeto cifrado.</p>
+          <p>La clave de su genialidad era la <strong style="color:var(--cyan2)">rotación periódica</strong> del disco interno durante el proceso de cifrado, lo que hacía que la misma letra del mensaje original se cifrara de formas diferentes en distintas posiciones.</p>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Funcionamiento</span></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:var(--font-mono)">
+          <div style="margin-bottom:10px;padding:10px;background:var(--bg2);border-radius:var(--radius2);border-left:3px solid var(--accent)">
+            <div style="color:var(--text);margin-bottom:4px;font-weight:700">1. Configuración inicial</div>
+            Alinea ambos discos según la clave acordada (offset K).
+          </div>
+          <div style="margin-bottom:10px;padding:10px;background:var(--bg2);border-radius:var(--radius2);border-left:3px solid var(--cyan)">
+            <div style="color:var(--text);margin-bottom:4px;font-weight:700">2. Sustitución</div>
+            Cada letra del mensaje se sustituye por la letra correspondiente en el disco interno.
+          </div>
+          <div style="padding:10px;background:var(--bg2);border-radius:var(--radius2);border-left:3px solid var(--gold)">
+            <div style="color:var(--text);margin-bottom:4px;font-weight:700">3. Rotación periódica</div>
+            Cada N caracteres, el disco interno rota un número fijo de posiciones, cambiando el alfabeto activo.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison table -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><span class="card-title">Comparativa Histórica</span></div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Cifrado</th>
+            <th>Tipo</th>
+            <th>Alfabetos</th>
+            <th>Seguridad relativa</th>
+            <th>Resistencia estadística</th>
+            <th>Época</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-red">César</span></td>
+            <td>Monoalfabético</td>
+            <td>1 fijo</td>
+            <td><div class="strength-bar"><div class="strength-pip" style="background:#ff4d6a"></div><div class="strength-pip" style="background:var(--surface3)"></div><div class="strength-pip" style="background:var(--surface3)"></div><div class="strength-pip" style="background:var(--surface3)"></div><div class="strength-pip" style="background:var(--surface3)"></div></div></td>
+            <td style="color:var(--red)">Muy baja</td>
+            <td style="color:var(--text3)">~58 a.C.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-gold">Alberti</span></td>
+            <td>Polialfabético</td>
+            <td>N rotativos</td>
+            <td><div class="strength-bar"><div class="strength-pip" style="background:var(--gold)"></div><div class="strength-pip" style="background:var(--gold)"></div><div class="strength-pip" style="background:var(--gold)"></div><div class="strength-pip" style="background:var(--surface3)"></div><div class="strength-pip" style="background:var(--surface3)"></div></div></td>
+            <td style="color:var(--gold)">Media-Alta</td>
+            <td style="color:var(--text3)">1467</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">Vigenère</span></td>
+            <td>Polialfabético</td>
+            <td>K fijos por clave</td>
+            <td><div class="strength-bar"><div class="strength-pip" style="background:var(--accent)"></div><div class="strength-pip" style="background:var(--accent)"></div><div class="strength-pip" style="background:var(--accent)"></div><div class="strength-pip" style="background:var(--surface3)"></div><div class="strength-pip" style="background:var(--surface3)"></div></div></td>
+            <td style="color:var(--accent3)">Media</td>
+            <td style="color:var(--text3)">1553</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-cyan">AES-256</span></td>
+            <td>Bloque simétrico</td>
+            <td>Computacional</td>
+            <td><div class="strength-bar"><div class="strength-pip" style="background:var(--cyan)"></div><div class="strength-pip" style="background:var(--cyan)"></div><div class="strength-pip" style="background:var(--cyan)"></div><div class="strength-pip" style="background:var(--cyan)"></div><div class="strength-pip" style="background:var(--cyan)"></div></div></td>
+            <td style="color:var(--cyan2)">Muy alta</td>
+            <td style="color:var(--text3)">2001</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Frequency analysis on last encrypted -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Frecuencia de Caracteres</span><span class="badge badge-purple" id="freq-label">Original</span></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn btn-ghost btn-sm" onclick="showFreq('original')" id="freq-btn-orig">Original</button>
+          <button class="btn btn-ghost btn-sm" onclick="showFreq('encrypted')" id="freq-btn-enc">Cifrado</button>
+        </div>
+        <div class="freq-chart" id="freq-chart">
+          <div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Cifra un mensaje para ver el análisis de frecuencias...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Vulnerabilidades</span></div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:var(--font-mono)">
+          <div style="margin-bottom:10px;padding:10px;background:rgba(255,77,106,.07);border-radius:var(--radius2);border:1px solid rgba(255,77,106,.2)">
+            <div style="color:var(--red);margin-bottom:4px;font-weight:700">⚠ Análisis de Frecuencias</div>
+            Si el intervalo es pequeño y el mensaje largo, patrones estadísticos pueden revelar el período de rotación usando el Test de Kasiski.
+          </div>
+          <div style="margin-bottom:10px;padding:10px;background:rgba(255,77,106,.07);border-radius:var(--radius2);border:1px solid rgba(255,77,106,.2)">
+            <div style="color:var(--red);margin-bottom:4px;font-weight:700">⚠ Sincronización</div>
+            Ambas partes deben conocer exactamente el intervalo y la clave. Un error de sincronización hace inútil el descifrado.
+          </div>
+          <div style="padding:10px;background:rgba(255,77,106,.07);border-radius:var(--radius2);border:1px solid rgba(255,77,106,.2)">
+            <div style="color:var(--red);margin-bottom:4px;font-weight:700">⚠ Espacio de claves reducido</div>
+            Con solo 25 offsets posibles y alfabeto latino estándar, el espacio de claves es trivialmente pequeño para computadoras modernas.
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top:16px"><span class="card-title">Entropía del Mensaje</span></div>
+        <div id="entropy-display" style="font-family:var(--font-mono)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="stat-item"><div class="stat-label">Entropía original</div><div class="stat-val" id="entropy-orig" style="font-size:14px">—</div></div>
+            <div class="stat-item"><div class="stat-label">Entropía cifrada</div><div class="stat-val cyan" id="entropy-enc" style="font-size:14px">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ LOGS PAGE ═══════════════════════════ -->
+<div id="page-logs" class="page">
+  <div class="content" style="padding-top:24px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.5px">Logs Criptográficos</div>
+        <div style="font-size:12px;color:var(--text2);font-family:var(--font-mono)">Registro completo de operaciones · Exportable</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" onclick="exportLogs('txt')">↓ TXT</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportLogs('json')">↓ JSON</button>
+        <button class="btn btn-danger btn-sm" onclick="clearLogs()">Limpiar Logs</button>
+      </div>
+    </div>
+    <div id="logs-container">
+      <div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--font-mono);font-size:12px">
+        No hay logs registrados. Cifra o descifra un mensaje para generar el primer log.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SETTINGS PAGE ═══════════════════════════ -->
+<div id="page-settings" class="page">
+  <div class="content" style="padding-top:24px">
+    <div style="font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px">Configuración</div>
+    <div style="font-size:12px;color:var(--text2);font-family:var(--font-mono);margin-bottom:24px">Personaliza la plataforma</div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card settings-section">
+          <div class="settings-title">Motor Criptográfico</div>
+          <div class="toggle-row">
+            <div class="toggle-label">Registrar todas las operaciones</div>
+            <label class="toggle"><input type="checkbox" id="set-logging" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Animaciones del disco</div>
+            <label class="toggle"><input type="checkbox" id="set-anim" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Mostrar transformaciones</div>
+            <label class="toggle"><input type="checkbox" id="set-trans" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">Modo preservar espacios</div>
+            <label class="toggle"><input type="checkbox" id="set-spaces" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="settings-title">Alfabeto</div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Alfabeto externo</label>
+            <input class="input" id="set-ext-alpha" value="ABCDEFGHIJKLMNOPQRSTUVWXYZ" style="font-family:var(--font-mono)">
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label">Alfabeto interno (desordenado o personalizado)</label>
+            <input class="input" id="set-int-alpha" value="ABCDEFGHIJKLMNOPQRSTUVWXYZ" style="font-family:var(--font-mono)">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="applyAlphabetSettings()">Aplicar Alfabetos</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="settings-title">Sobre el Sistema</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.8;font-family:var(--font-mono)">
+            <div style="margin-bottom:6px"><span style="color:var(--accent3)">Plataforma:</span> Alberti Cipher v1.0.0</div>
+            <div style="margin-bottom:6px"><span style="color:var(--cyan2)">Algoritmo:</span> Cifrado de Alberti (1467)</div>
+            <div style="margin-bottom:6px"><span style="color:var(--gold)">Tipo:</span> Polialfabético · Sustitución · Rotación dinámica</div>
+            <div style="margin-bottom:6px"><span style="color:var(--text2)">Seguridad:</span> Histórica / Educativa — NO para producción real</div>
+            <div><span style="color:var(--text2)">Propósito:</span> Demostración académica y visualización criptográfica</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="settings-title">Demo académica</div>
+          <div style="font-size:12px;color:var(--text2);font-family:var(--font-mono);margin-bottom:12px">Ejecuta el escenario completo de demostración con rotaciones múltiples y comparación visual</div>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="runFullDemo()">Ejecutar Demo Completa</button>
+          <button class="btn btn-ghost btn-sm" style="width:100%" onclick="resetAll()">Resetear Todo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- main -->
+</div><!-- app -->
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════ CORE ALBERTI ENGINE ═══════════════════════
+
+const ALPHABET_DEFAULT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+let STATE = {
+  outerAlpha: ALPHABET_DEFAULT,
+  innerAlpha: ALPHABET_DEFAULT,
+  diskRotation: 0,
+  diskAnimDeg: 0,
+  session: {enc:0, dec:0, chars:0, rots:0},
+  lastEncrypted: {msg:'',key:0,interval:0,step:1,mode:'sequential',result:''},
+  freqData: {original:{}, encrypted:{}},
+  logs: []
+};
+
+function getRotatedAlpha(base, offset) {
+  const n = ((offset % 26) + 26) % 26;
+  return base.slice(n) + base.slice(0, n);
+}
+
+function encryptChar(ch, extAlpha, intAlpha, offset) {
+  const ch_upper = ch.toUpperCase();
+  const idx = extAlpha.indexOf(ch_upper);
+  if (idx === -1) return ch;
+  const rotated = getRotatedAlpha(intAlpha, offset);
+  return rotated[idx];
+}
+
+function decryptChar(ch, extAlpha, intAlpha, offset) {
+  const ch_upper = ch.toUpperCase();
+  const rotated = getRotatedAlpha(intAlpha, offset);
+  const idx = rotated.indexOf(ch_upper);
+  if (idx === -1) return ch;
+  return extAlpha[idx];
+}
+
+function albertiEncrypt(message, key, interval, step, mode, extAlpha, intAlpha) {
+  const msg = message.toUpperCase();
+  let result = '';
+  let currentOffset = key;
+  let letterCount = 0;
+  const steps = [];
+  const rotations = [];
+  const preserveSpaces = document.getElementById('set-spaces')?.checked !== false;
+
+  for (let i = 0; i < msg.length; i++) {
+    const ch = msg[i];
+    const isLetter = extAlpha.includes(ch);
+    if (!isLetter) {
+      result += ch;
+      steps.push({idx:i, orig:ch, enc:ch, offset:currentOffset, rotated:false, skipped:true});
+      continue;
+    }
+
+    const enc = encryptChar(ch, extAlpha, intAlpha, currentOffset);
+    const wasRot = letterCount > 0 && letterCount % interval === 0;
+    if (wasRot) {
+      const prevOff = currentOffset;
+      if (mode === 'pseudo') {
+        currentOffset = (currentOffset + (letterCount % 7) + 1) % 26;
+      } else {
+        currentOffset = (currentOffset + step) % 26;
+      }
+      rotations.push({pos:i, letterPos:letterCount, from:prevOff, to:currentOffset, alpha:getRotatedAlpha(intAlpha, currentOffset)});
+    }
+
+    steps.push({idx:i, orig:ch, enc:enc, offset:currentOffset, rotated:wasRot, skipped:false});
+    result += enc;
+    letterCount++;
+  }
+  return {result, steps, rotations, finalOffset:currentOffset};
+}
+
+function albertiDecrypt(ciphertext, key, interval, step, mode, extAlpha, intAlpha) {
+  const msg = ciphertext.toUpperCase();
+  let result = '';
+  let currentOffset = key;
+  let letterCount = 0;
+  const steps = [];
+  const rotations = [];
+
+  for (let i = 0; i < msg.length; i++) {
+    const ch = msg[i];
+    const isLetter = intAlpha.includes(ch);
+    if (!isLetter) {
+      result += ch;
+      steps.push({idx:i, orig:ch, enc:ch, offset:currentOffset, skipped:true});
+      continue;
+    }
+
+    const wasRot = letterCount > 0 && letterCount % interval === 0;
+    if (wasRot) {
+      const prevOff = currentOffset;
+      if (mode === 'pseudo') {
+        currentOffset = (currentOffset + (letterCount % 7) + 1) % 26;
+      } else {
+        currentOffset = (currentOffset + step) % 26;
+      }
+      rotations.push({pos:i, letterPos:letterCount, from:prevOff, to:currentOffset});
+    }
+
+    const dec = decryptChar(ch, extAlpha, intAlpha, currentOffset);
+    steps.push({idx:i, orig:ch, enc:dec, offset:currentOffset, rotated:wasRot, skipped:false});
+    result += dec;
+    letterCount++;
+  }
+  return {result, steps, rotations, finalOffset:currentOffset};
+}
+
+function calcEntropy(text) {
+  const freq = {};
+  const filtered = text.replace(/[^A-Z]/g, '');
+  if (!filtered.length) return 0;
+  for (const c of filtered) freq[c] = (freq[c]||0) + 1;
+  let e = 0;
+  for (const c in freq) {
+    const p = freq[c] / filtered.length;
+    e -= p * Math.log2(p);
+  }
+  return e.toFixed(3);
+}
+
+function calcFreq(text) {
+  const freq = {};
+  const filtered = text.toUpperCase().replace(/[^A-Z]/g, '');
+  for (const c of filtered) freq[c] = (freq[c]||0) + 1;
+  return freq;
+}
+
+// ═══════════════════════ DISK RENDERING ═══════════════════════
+
+function drawDisk(svgId, rotation, highlightOrig, highlightEnc) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const cx = 170, cy = 170, size = 340;
+  const outerR = 155, innerR = 110, centerR = 40;
+  const ext = STATE.outerAlpha;
+  const N = ext.length;
+  const intAlpha = getRotatedAlpha(STATE.innerAlpha, rotation);
+
+  let html = `<defs>
+    <radialGradient id="bg-grad-${svgId}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a1a28"/>
+      <stop offset="100%" stop-color="#0a0a10"/>
+    </radialGradient>
+    <filter id="glow-${svgId}"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+
+  // Background circles
+  html += `<circle cx="${cx}" cy="${cy}" r="165" fill="#08081230" stroke="#ffffff08" stroke-width="1"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="${outerR+10}" fill="url(#bg-grad-${svgId})" stroke="#7b5ea740" stroke-width="1"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="${innerR+12}" fill="#0f0f1a" stroke="#00d4c440" stroke-width="1"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="${centerR}" fill="#13131f" stroke="#ffffff15" stroke-width="1"/>`;
+
+  // Tick marks on outer ring
+  for (let i = 0; i < 26; i++) {
+    const angle = (i / 26) * 2 * Math.PI - Math.PI/2;
+    const x1 = cx + (outerR+8) * Math.cos(angle);
+    const y1 = cy + (outerR+8) * Math.sin(angle);
+    const x2 = cx + (outerR+14) * Math.cos(angle);
+    const y2 = cy + (outerR+14) * Math.sin(angle);
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff20" stroke-width="0.5"/>`;
+  }
+
+  // Outer ring letters (fixed)
+  for (let i = 0; i < N; i++) {
+    const ch = ext[i];
+    const angle = (i / N) * 2 * Math.PI - Math.PI/2;
+    const tx = cx + outerR * Math.cos(angle);
+    const ty = cy + outerR * Math.sin(angle);
+    const isHighlight = ch === highlightOrig;
+    const color = isHighlight ? '#c4a7ff' : '#a09db8';
+    const size = isHighlight ? '13' : '11';
+    const weight = isHighlight ? '700' : '400';
+    html += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-family="Space Mono,monospace" font-size="${size}" fill="${color}" font-weight="${weight}" ${isHighlight ? `filter="url(#glow-${svgId})"` : ''}>${ch}</text>`;
+  }
+
+  // Inner ring letters (rotated)
+  for (let i = 0; i < N; i++) {
+    const ch = intAlpha[i];
+    const angle = (i / N) * 2 * Math.PI - Math.PI/2;
+    const tx = cx + (innerR-5) * Math.cos(angle);
+    const ty = cy + (innerR-5) * Math.sin(angle);
+    const isHighlight = ch === highlightEnc;
+    const color = isHighlight ? '#00f5e8' : '#6b6884';
+    const size = isHighlight ? '13' : '10';
+    const weight = isHighlight ? '700' : '400';
+    html += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-family="Space Mono,monospace" font-size="${size}" fill="${color}" font-weight="${weight}" ${isHighlight ? `filter="url(#glow-${svgId})"` : ''}>${ch}</text>`;
+  }
+
+  // Correspondence line
+  if (highlightOrig && highlightEnc) {
+    const idx = ext.indexOf(highlightOrig);
+    if (idx !== -1) {
+      const angle = (idx / N) * 2 * Math.PI - Math.PI/2;
+      const x1 = cx + (outerR-20) * Math.cos(angle);
+      const y1 = cy + (outerR-20) * Math.sin(angle);
+      const x2 = cx + (innerR-18) * Math.cos(angle);
+      const y2 = cy + (innerR-18) * Math.sin(angle);
+      html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7b5ea7" stroke-width="1.5" opacity=".8"/>`;
+      html += `<circle cx="${x1}" cy="${y1}" r="3" fill="#c4a7ff"/>`;
+      html += `<circle cx="${x2}" cy="${y2}" r="3" fill="#00f5e8"/>`;
+    }
+  }
+
+  // Center decoration
+  const rotDeg = (rotation / 26) * 360;
+  html += `<g transform="rotate(${rotDeg}, ${cx}, ${cy})">`;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const x1 = cx + 20 * Math.cos(a);
+    const y1 = cy + 20 * Math.sin(a);
+    const x2 = cx + 35 * Math.cos(a);
+    const y2 = cy + 35 * Math.sin(a);
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7b5ea750" stroke-width="1"/>`;
+  }
+  html += `</g>`;
+  html += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="Space Mono" font-size="10" fill="#6b6884">${rotation}</text>`;
+
+  // Label arcs
+  html += `<text x="${cx-45}" y="${cy+170}" font-family="Syne,sans-serif" font-size="8" fill="#6b6884" letter-spacing="3">EXTERNO</text>`;
+  html += `<text x="${cx-37}" y="${cy+135}" font-family="Syne,sans-serif" font-size="8" fill="#4a4860" letter-spacing="2">INTERNO</text>`;
+
+  svg.innerHTML = html;
+}
+
+// ═══════════════════════ ALPHABET RINGS ═══════════════════════
+
+function renderAlphaRing(containerId, alpha, activeChar) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  for (const ch of alpha) {
+    const span = document.createElement('span');
+    span.className = 'alpha-char' + (ch === activeChar ? ' active-char' : '');
+    span.textContent = ch;
+    el.appendChild(span);
+  }
+}
+
+function renderAlphaRingDual(extId, intId, rotation, activeOrig, activeEnc) {
+  const ext = STATE.outerAlpha;
+  const int_ = getRotatedAlpha(STATE.innerAlpha, rotation);
+
+  const extEl = document.getElementById(extId);
+  const intEl = document.getElementById(intId);
+  if (extEl) {
+    extEl.innerHTML = '';
+    for (const ch of ext) {
+      const span = document.createElement('span');
+      span.className = 'alpha-char' + (ch === activeOrig ? ' active-char' : '');
+      span.textContent = ch;
+      extEl.appendChild(span);
+    }
+  }
+  if (intEl) {
+    intEl.innerHTML = '';
+    for (const ch of int_) {
+      const span = document.createElement('span');
+      span.className = 'alpha-char' + (ch === activeEnc ? ' active-out' : '');
+      span.textContent = ch;
+      intEl.appendChild(span);
+    }
+  }
+}
+
+// ═══════════════════════ TRANSFORM PANEL ═══════════════════════
+
+function renderTransformPanel(panelId, steps, countId) {
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+  const letterSteps = steps.filter(s => !s.skipped);
+  panel.innerHTML = '';
+  if (document.getElementById(countId)) document.getElementById(countId).textContent = letterSteps.length + ' pasos';
+
+  for (const s of steps) {
+    const row = document.createElement('div');
+    row.className = 'step-row';
+    if (s.skipped) {
+      row.innerHTML = `<span class="step-idx">[${s.idx}]</span><span style="color:var(--text3);font-family:var(--font-mono);font-size:11px">'${s.orig === ' ' ? '␣' : s.orig}' preservado</span>`;
+    } else {
+      row.innerHTML = `<span class="step-idx">[${s.idx}]</span><span class="step-orig">${s.orig}</span><span class="step-arrow">→</span><span class="step-enc">${s.enc}</span><span class="step-rot">${s.rotated ? '⟳rot' : ''}</span><span class="step-info">off:${s.offset}</span>`;
+    }
+    panel.appendChild(row);
+  }
+}
+
+// ═══════════════════════ ROTATION LIST ═══════════════════════
+
+function renderRotList(containerId, rotations) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!rotations.length) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Sin rotaciones...</div>';
+    return;
+  }
+  el.innerHTML = rotations.map(r =>
+    `<div class="rot-item"><span class="rot-pos">pos[${r.pos}]</span><span class="rot-delta">${r.from}→${r.to}</span><span class="rot-alpha">${r.alpha ? r.alpha.slice(0,8)+'...' : ''}</span></div>`
+  ).join('');
+}
+
+// ═══════════════════════ ENCRYPT ═══════════════════════
+
+function runEncrypt() {
+  const msg = document.getElementById('enc-message').value.trim();
+  const key = parseInt(document.getElementById('enc-key').value);
+  const interval = parseInt(document.getElementById('enc-interval').value);
+  const step = parseInt(document.getElementById('enc-step').value);
+  const mode = document.getElementById('enc-mode').value;
+
+  if (!msg) { toast('Introduce un mensaje para cifrar', 'error'); return; }
+  if (msg.length > 2000) { toast('Mensaje demasiado largo (máx 2000)', 'error'); return; }
+
+  const {result, steps, rotations, finalOffset} = albertiEncrypt(msg, key, interval, step, mode, STATE.outerAlpha, STATE.innerAlpha);
+
+  document.getElementById('enc-output-text').textContent = result;
+  document.getElementById('enc-rot-badge').textContent = 'Rotación: ' + finalOffset;
+  document.getElementById('enc-pos-badge').textContent = 'pos: ' + finalOffset;
+
+  renderTransformPanel('enc-transform-panel', steps, 'enc-trans-count');
+  renderRotList('enc-rot-list', rotations);
+  renderAlphaRingDual('enc-alpha-ext', 'enc-alpha-int', finalOffset);
+  drawDisk('enc-disk-svg', finalOffset);
+
+  // Session stats
+  STATE.session.enc++;
+  STATE.session.chars += msg.replace(/[^A-Za-z]/g,'').length;
+  STATE.session.rots += rotations.length;
+  updateStats();
+
+  // Frequency data
+  STATE.freqData.original = calcFreq(msg);
+  STATE.freqData.encrypted = calcFreq(result);
+
+  // Update entropy
+  document.getElementById('entropy-orig').textContent = calcEntropy(msg) + ' bits/sym';
+  document.getElementById('entropy-enc').textContent = calcEntropy(result) + ' bits/sym';
+
+  // Store last encrypted
+  STATE.lastEncrypted = {msg, key, interval, step, mode, result};
+
+  // Log
+  addLog({type:'ENCRYPT', key, interval, step, mode, original:msg, result, rotations:rotations.length});
+  toast('Mensaje cifrado correctamente (' + result.length + ' chars)', 'success');
+  showFreq('original');
+}
+
+function resetEncrypt() {
+  document.getElementById('enc-output-text').textContent = '—';
+  document.getElementById('enc-transform-panel').innerHTML = '<div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Ejecuta el cifrado para ver las transformaciones...</div>';
+  document.getElementById('enc-rot-list').innerHTML = '<div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Sin rotaciones aún...</div>';
+  document.getElementById('enc-trans-count').textContent = '0 pasos';
+  document.getElementById('enc-rot-badge').textContent = 'Rotación: 0';
+  drawDisk('enc-disk-svg', 0);
+  renderAlphaRingDual('enc-alpha-ext', 'enc-alpha-int', 0);
+}
+
+// ═══════════════════════ DECRYPT ═══════════════════════
+
+function runDecrypt() {
+  const msg = document.getElementById('dec-message').value.trim();
+  const key = parseInt(document.getElementById('dec-key').value);
+  const interval = parseInt(document.getElementById('dec-interval').value);
+  const step = parseInt(document.getElementById('dec-step').value);
+  const mode = document.getElementById('dec-mode').value;
+  const errEl = document.getElementById('dec-error-msg');
+
+  errEl.style.display = 'none';
+
+  if (!msg) { toast('Introduce el texto cifrado', 'error'); return; }
+
+  const {result, steps, rotations, finalOffset} = albertiDecrypt(msg, key, interval, step, mode, STATE.outerAlpha, STATE.innerAlpha);
+
+  document.getElementById('dec-output-text').textContent = result;
+  document.getElementById('dec-rot-badge').textContent = 'Rotación: ' + finalOffset;
+
+  renderTransformPanel('dec-transform-panel', steps, null);
+  drawDisk('dec-disk-svg', finalOffset);
+  renderAlphaRingDual('dec-alpha-ext', 'dec-alpha-int', finalOffset);
+
+  // Validation
+  const validEl = document.getElementById('dec-validation');
+  const onlyLetters = result.replace(/[^A-Z]/g,'');
+  const entropy = calcEntropy(result);
+  const seemsValid = parseFloat(entropy) > 2.5;
+  validEl.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px">
+      <div><span style="color:var(--text3)">Entropía resultado:</span><br><span style="color:${seemsValid?'var(--green)':'var(--gold)'}">${entropy} bits/sym</span></div>
+      <div><span style="color:var(--text3)">Chars descifrados:</span><br><span style="color:var(--cyan2)">${onlyLetters.length}</span></div>
+      <div><span style="color:var(--text3)">Rotaciones aplicadas:</span><br><span style="color:var(--accent3)">${rotations.length}</span></div>
+      <div><span style="color:var(--text3)">Estado:</span><br><span style="color:${seemsValid?'var(--green)':'var(--red)'}">${seemsValid?'✓ Parece válido':'⚠ Verificar clave'}</span></div>
+    </div>`;
+
+  STATE.session.dec++;
+  updateStats();
+  addLog({type:'DECRYPT', key, interval, step, mode, original:msg, result, rotations:rotations.length});
+  toast('Descifrado completado', 'success');
+}
+
+function resetDecrypt() {
+  document.getElementById('dec-output-text').textContent = '—';
+  document.getElementById('dec-message').value = '';
+  document.getElementById('dec-transform-panel').innerHTML = '<div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Ejecuta el descifrado para ver las transformaciones...</div>';
+  document.getElementById('dec-validation').textContent = 'Sin datos de validación...';
+  document.getElementById('dec-error-msg').style.display = 'none';
+  drawDisk('dec-disk-svg', 0);
+  renderAlphaRingDual('dec-alpha-ext', 'dec-alpha-int', 0);
+}
+
+function loadLastEncrypted() {
+  const last = STATE.lastEncrypted;
+  if (!last.result) { toast('No hay datos cifrados anteriores', 'error'); return; }
+  document.getElementById('dec-message').value = last.result;
+  document.getElementById('dec-key').value = last.key;
+  document.getElementById('dec-key-val').textContent = last.key;
+  document.getElementById('dec-interval').value = last.interval;
+  document.getElementById('dec-int-val').textContent = last.interval;
+  document.getElementById('dec-step').value = last.step;
+  document.getElementById('dec-step-val').textContent = last.step;
+  document.getElementById('dec-mode').value = last.mode;
+  toast('Datos del último cifrado cargados', 'info');
+}
+
+// ═══════════════════════ QUICK ENCRYPT (HOME) ═══════════════════════
+
+function quickEncrypt() {
+  const msg = document.getElementById('quick-msg').value.trim();
+  const key = parseInt(document.getElementById('quick-key').value);
+  const interval = parseInt(document.getElementById('quick-int').value);
+  if (!msg) { toast('Introduce un mensaje', 'error'); return; }
+  const {result} = albertiEncrypt(msg, key, interval, 1, 'sequential', STATE.outerAlpha, STATE.innerAlpha);
+  document.getElementById('quick-output').textContent = result;
+  document.getElementById('quick-result').style.display = 'block';
+  toast('Cifrado rápido completado', 'success');
+}
+
+// ═══════════════════════ DISK INTERACTIVE ═══════════════════════
+
+function rotateDisk(delta, reset) {
+  if (reset) { STATE.diskRotation = 0; }
+  else { STATE.diskRotation = ((STATE.diskRotation + delta) % 26 + 26) % 26; }
+  drawDisk('disk-svg', STATE.diskRotation);
+  document.getElementById('disk-rot-val').textContent = Math.round(STATE.diskRotation / 26 * 360) + '°';
+  document.getElementById('home-rot-badge').textContent = 'rot: +' + STATE.diskRotation;
+  renderAlphaRingDual('home-alpha-ext', 'home-alpha-int', STATE.diskRotation);
+  const ri = getRotatedAlpha(STATE.innerAlpha, STATE.diskRotation);
+  document.getElementById('int-first').textContent = ri[0];
+  document.getElementById('int-last').textContent = ri[ri.length-1];
+}
+
+function syncDiskDisplay() {
+  const key = parseInt(document.getElementById('enc-key').value);
+  drawDisk('enc-disk-svg', key);
+  renderAlphaRingDual('enc-alpha-ext','enc-alpha-int', key);
+}
+
+// ═══════════════════════ FREQUENCY ANALYSIS ═══════════════════════
+
+function showFreq(which) {
+  const data = which === 'original' ? STATE.freqData.original : STATE.freqData.encrypted;
+  const el = document.getElementById('freq-chart');
+  const lbl = document.getElementById('freq-label');
+  if (!el) return;
+
+  document.getElementById('freq-btn-orig').className = 'btn btn-ghost btn-sm' + (which==='original'?' active':'');
+  document.getElementById('freq-btn-enc').className = 'btn btn-ghost btn-sm' + (which==='encrypted'?' active':'');
+  lbl.textContent = which === 'original' ? 'Original' : 'Cifrado';
+
+  const sorted = Object.entries(data).sort((a,b) => b[1]-a[1]).slice(0,20);
+  if (!sorted.length) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:11px;font-family:var(--font-mono)">Sin datos...</div>';
+    return;
+  }
+  const maxVal = sorted[0][1];
+  const color = which === 'original' ? '#c4a7ff' : '#00d4c8';
+  el.innerHTML = sorted.map(([ch, cnt]) =>
+    `<div class="freq-row">
+      <span class="freq-char">${ch}</span>
+      <div class="freq-bar-wrap"><div class="freq-bar" style="width:${Math.round(cnt/maxVal*100)}%;background:${color}"></div></div>
+      <span class="freq-count">${cnt}</span>
+    </div>`
+  ).join('');
+}
+
+// ═══════════════════════ LOGS ═══════════════════════
+
+function addLog(entry) {
+  if (document.getElementById('set-logging')?.checked === false) return;
+  const log = {
+    ...entry,
+    timestamp: new Date().toISOString(),
+    id: Date.now()
+  };
+  STATE.logs.unshift(log);
+  if (STATE.logs.length > 100) STATE.logs.pop();
+  renderLogs();
+}
+
+function renderLogs() {
+  const el = document.getElementById('logs-container');
+  if (!el) return;
+  if (!STATE.logs.length) {
+    el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--font-mono);font-size:12px">No hay logs registrados.</div>';
+    return;
+  }
+  el.innerHTML = STATE.logs.map(log => {
+    const t = new Date(log.timestamp);
+    const timeStr = t.toLocaleDateString() + ' ' + t.toLocaleTimeString();
+    const typeColor = log.type === 'ENCRYPT' ? 'var(--accent3)' : 'var(--cyan2)';
+    return `<div class="log-entry">
+      <div class="log-header">
+        <span class="badge" style="background:rgba(123,94,167,.15);color:${typeColor};border-color:rgba(123,94,167,.3)">${log.type}</span>
+        <span class="log-time">${timeStr}</span>
+      </div>
+      <div class="log-field"><span class="log-key">Clave:</span><span class="log-val">${log.key}</span></div>
+      <div class="log-field"><span class="log-key">Intervalo:</span><span class="log-val">${log.interval} (paso ${log.step}) · ${log.mode}</span></div>
+      <div class="log-field"><span class="log-key">Original:</span><span class="log-val" style="color:var(--text)">${(log.original||'').substring(0,80)}${log.original?.length>80?'...':''}</span></div>
+      <div class="log-field"><span class="log-key">Resultado:</span><span class="log-val" style="color:var(--cyan2)">${(log.result||'').substring(0,80)}${log.result?.length>80?'...':''}</span></div>
+      <div class="log-field"><span class="log-key">Rotaciones:</span><span class="log-val">${log.rotations}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function clearLogs() {
+  STATE.logs = [];
+  renderLogs();
+  toast('Logs eliminados', 'info');
+}
+
+function exportLogs(format) {
+  if (!STATE.logs.length) { toast('No hay logs que exportar', 'error'); return; }
+  let content, filename, type;
+  if (format === 'json') {
+    content = JSON.stringify(STATE.logs, null, 2);
+    filename = 'alberti-logs.json';
+    type = 'application/json';
+  } else {
+    content = STATE.logs.map(l =>
+      `[${l.timestamp}] ${l.type}\nClave: ${l.key} | Intervalo: ${l.interval} | Paso: ${l.step} | Modo: ${l.mode}\nOriginal: ${l.original}\nResultado: ${l.result}\nRotaciones: ${l.rotations}\n${'─'.repeat(60)}`
+    ).join('\n\n');
+    filename = 'alberti-logs.txt';
+    type = 'text/plain';
+  }
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  toast('Logs exportados como ' + filename, 'success');
+}
+
+function exportResult(which) {
+  const outputId = which === 'encrypt' ? 'enc-output-text' : 'dec-output-text';
+  const text = document.getElementById(outputId)?.textContent;
+  if (!text || text === '—') { toast('Sin resultado para exportar', 'error'); return; }
+  const blob = new Blob([text], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `alberti-${which}-${Date.now()}.txt`;
+  a.click();
+  toast('Resultado exportado', 'success');
+}
+
+// ═══════════════════════ UTILS ═══════════════════════
+
+function updateStats() {
+  document.getElementById('stat-enc').textContent = STATE.session.enc;
+  document.getElementById('stat-dec').textContent = STATE.session.dec;
+  document.getElementById('stat-chars').textContent = STATE.session.chars;
+  document.getElementById('stat-rots').textContent = STATE.session.rots;
+}
+
+function copyOutput(id) {
+  const text = document.getElementById(id)?.textContent;
+  if (!text || text === '—') { toast('Nada que copiar', 'error'); return; }
+  navigator.clipboard?.writeText(text).then(() => toast('Copiado al portapapeles', 'success')).catch(() => toast('Error al copiar', 'error'));
+}
+
+function toast(msg, type='info') {
+  const container = document.getElementById('toast');
+  const item = document.createElement('div');
+  item.className = `toast-item toast-${type}`;
+  const icon = type==='success'?'✓':type==='error'?'✕':'ℹ';
+  item.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  container.appendChild(item);
+  setTimeout(() => { item.style.opacity = '0'; item.style.transform = 'translateX(20px)'; item.style.transition = '.3s'; setTimeout(() => item.remove(), 300); }, 2500);
+}
+
+// ═══════════════════════ NAVIGATION ═══════════════════════
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  const navMap = {home:0,encrypt:1,decrypt:2,analysis:3,logs:4,settings:5};
+  const btns = document.querySelectorAll('.nav-btn');
+  if (navMap[pageId] !== undefined && btns[navMap[pageId]]) btns[navMap[pageId]].classList.add('active');
+
+  if (pageId === 'logs') renderLogs();
+  if (pageId === 'analysis') { showFreq('original'); }
+  if (pageId === 'encrypt') { drawDisk('enc-disk-svg', 0); renderAlphaRingDual('enc-alpha-ext','enc-alpha-int',0); }
+  if (pageId === 'decrypt') { drawDisk('dec-disk-svg', 0); renderAlphaRingDual('dec-alpha-ext','dec-alpha-int',0); }
+}
+
+// ═══════════════════════ DEMO ═══════════════════════
+
+function runDemo() {
+  const msg = 'ALBERT CIPHER DEMO';
+  document.getElementById('enc-message').value = msg;
+  document.getElementById('enc-key').value = 7;
+  document.getElementById('enc-key-val').textContent = 7;
+  document.getElementById('enc-interval').value = 3;
+  document.getElementById('enc-int-val').textContent = 3;
+  document.getElementById('enc-step').value = 2;
+  document.getElementById('enc-step-val').textContent = 2;
+  showPage('encrypt');
+  setTimeout(runEncrypt, 300);
+}
+
+function runFullDemo() {
+  const msgs = [
+    'EL ARTE DE LA GUERRA ES DE VITAL IMPORTANCIA PARA EL ESTADO',
+    'JULIUS CAESAR USED A SIMPLE SHIFT CIPHER TO COMMUNICATE',
+    'ALBERTI INVENTED THE POLYALPHABETIC CIPHER CIRCA MCDLXVII'
+  ];
+  const keys = [3,7,13];
+  let i = 0;
+  function next() {
+    if (i >= msgs.length) { toast('Demo completa — revisa los logs', 'success'); return; }
+    document.getElementById('enc-message').value = msgs[i];
+    document.getElementById('enc-key').value = keys[i];
+    document.getElementById('enc-key-val').textContent = keys[i];
+    document.getElementById('enc-interval').value = 4;
+    document.getElementById('enc-int-val').textContent = 4;
+    showPage('encrypt');
+    setTimeout(() => { runEncrypt(); i++; setTimeout(next, 600); }, 200);
+  }
+  next();
+}
+
+function resetAll() {
+  resetEncrypt();
+  resetDecrypt();
+  STATE.session = {enc:0,dec:0,chars:0,rots:0};
+  STATE.lastEncrypted = {msg:'',key:0,interval:0,step:1,mode:'sequential',result:''};
+  STATE.freqData = {original:{},encrypted:{}};
+  updateStats();
+  rotateDisk(0, true);
+  toast('Todo reseteado', 'info');
+}
+
+// ═══════════════════════ SETTINGS APPLY ═══════════════════════
+
+function applyAlphabetSettings() {
+  const ext = document.getElementById('set-ext-alpha').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const int_ = document.getElementById('set-int-alpha').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if (ext.length !== 26 || [...new Set(ext)].length !== 26) { toast('El alfabeto externo debe tener 26 letras únicas', 'error'); return; }
+  if (int_.length !== 26 || [...new Set(int_)].length !== 26) { toast('El alfabeto interno debe tener 26 letras únicas', 'error'); return; }
+  STATE.outerAlpha = ext;
+  STATE.innerAlpha = int_;
+  rotateDisk(0, true);
+  drawDisk('enc-disk-svg', 0);
+  drawDisk('dec-disk-svg', 0);
+  toast('Alfabetos actualizados', 'success');
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+
+function init() {
+  // Draw initial disk
+  drawDisk('disk-svg', 0);
+  drawDisk('enc-disk-svg', 0);
+  drawDisk('dec-disk-svg', 0);
+  renderAlphaRingDual('home-alpha-ext', 'home-alpha-int', 0);
+  renderAlphaRingDual('enc-alpha-ext', 'enc-alpha-int', 0);
+  renderAlphaRingDual('dec-alpha-ext', 'dec-alpha-int', 0);
+  updateStats();
+
+  // Interactive disk rotation on drag
+  let dragging = false, lastAngle = 0;
+  const svg = document.getElementById('disk-svg');
+  if (svg) {
+    svg.addEventListener('mousedown', e => { dragging = true; lastAngle = Math.atan2(e.offsetY - 170, e.offsetX - 170); });
+    svg.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const angle = Math.atan2(e.offsetY - 170, e.offsetX - 170);
+      const delta = angle - lastAngle;
+      if (Math.abs(delta) > 0.12) {
+        rotateDisk(delta > 0 ? 1 : -1);
+        lastAngle = angle;
+      }
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+  }
+}
+
+init();
+</script>
+</body>
+</html>
